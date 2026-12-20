@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { Bot, Briefcase, CalendarClock, CalendarDays, ClipboardList, FolderKanban, GraduationCap, HelpCircle, Image as ImageIcon, Inbox, LayoutDashboard, LogOut, Megaphone, Menu, Newspaper, Quote, Settings, X, type LucideIcon } from 'lucide-react';
+import { Bot, Briefcase, CalendarClock, CalendarDays, ClipboardList, FolderKanban, GraduationCap, HelpCircle, Image as ImageIcon, Inbox, LayoutDashboard, ExternalLink, LogOut, Megaphone, Menu, Newspaper, Quote, Settings, X, type LucideIcon } from 'lucide-react';
 import Logo from '../components/Logo';
 import ThemeToggle from '../components/ThemeToggle';
 import { AuthProvider, useAuth } from './auth';
 import './admin.css';
+import '../enhancements.css';
 
 const GROUPS: { label: string; links: [string, string, LucideIcon][] }[] = [
   { label: 'Leads', links: [['/admin', 'Dashboard', LayoutDashboard], ['/admin/enquiries', 'Enquiries', Inbox], ['/admin/consultations', 'Consultations', CalendarClock]] },
@@ -63,6 +64,7 @@ export function AdminShell() {
             {open ? <X size={22} /> : <Menu size={22} />}
           </button>
           <Link to="/admin" className="adm-bar-logo" aria-label="Admin home"><Logo /></Link>
+          <Link to="/" className="adm-site-link" aria-label="Back to website" title="Back to website"><ExternalLink size={18} /></Link>
           <ThemeToggle />
         </header>
       )}
@@ -70,6 +72,7 @@ export function AdminShell() {
       <aside id="adm-side" ref={sideRef} className={`adm-side${open ? ' open' : ''}`} aria-label="Admin navigation">
         <Link to="/admin" className="adm-side-logo" aria-label="Admin home"><Logo /></Link>
         <nav aria-label="Admin">
+          <div className="adm-group"><p className="adm-group-label">Website</p><Link to="/" className="adm-link"><ExternalLink size={18} aria-hidden="true" />View website</Link></div>
           {GROUPS.map((g) => (
             <div className="adm-group" key={g.label}>
               <p className="adm-group-label">{g.label}</p>
