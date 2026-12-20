@@ -120,6 +120,7 @@ const serviceSchema = z.object({
   details: z.string().trim().max(8000).optional(),
   features: z.array(z.string().trim().max(160)).max(20).optional(),
   icon: z.string().trim().max(40).optional(),
+  cover_url: z.union([z.literal('').transform(() => null), z.string().trim().max(500).url().refine((u) => /^https?:\/\//i.test(u), 'Must start with http:// or https://')]).nullish(),
   published: z.boolean().optional(),
   sort: z.number().int().optional(),
 });

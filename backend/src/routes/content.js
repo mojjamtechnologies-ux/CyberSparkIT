@@ -12,11 +12,12 @@ const list = (path, build) => r.get(path, async (_req, res) => { const { data, e
 list('/projects', () => db.from('projects').select('*').eq('published', true).order('sort').order('created_at', { ascending: false }));
 list('/testimonials', () => db.from('testimonials').select('id,quote,name,business').eq('published', true).order('sort'));
 list('/faqs', () => db.from('faqs').select('id,question,answer').eq('published', true).order('sort'));
-list('/posts', () => db.from('blog_posts').select('id,slug,title,excerpt,published_at').eq('published', true).order('published_at', { ascending: false }));
+list('/posts', () => db.from('blog_posts').select('id,slug,title,excerpt,banner_url,published_at').eq('published', true).order('published_at', { ascending: false }));
+list('/hero-slides', () => db.from('hero_slides').select('id,image_url,alt').eq('published', true).order('sort').order('created_at'));
 list('/courses', () => db.from('courses').select('*, course_schedules(id,starts_on,ends_on,location,notes)').eq('published', true).order('sort'));
 
 r.get('/posts/:slug', async (req, res) => {
-  const { data } = await db.from('blog_posts').select('id,slug,title,excerpt,body,published_at').eq('slug', req.params.slug).eq('published', true).maybeSingle();
+  const { data } = await db.from('blog_posts').select('id,slug,title,excerpt,banner_url,body,published_at').eq('slug', req.params.slug).eq('published', true).maybeSingle();
   data ? res.json(data) : res.status(404).json({ error: 'Post not found' });
 });
 

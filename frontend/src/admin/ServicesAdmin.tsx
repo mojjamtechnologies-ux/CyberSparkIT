@@ -4,9 +4,10 @@ import { Service } from '../lib/api';
 import Modal from '../components/Modal';
 import { useAuth } from './auth';
 import { adminApi, errMsg } from './adminApi';
+import '../enhancements.css';
 
 type Row = Service & { published: boolean };
-const BLANK = { slug: '', kind: 'service' as 'service' | 'utility', title: '', summary: '', details: '', features: '', icon: '', sort: 0, published: true };
+const BLANK = { slug: '', kind: 'service' as 'service' | 'utility', title: '', summary: '', details: '', features: '', icon: '', cover_url: '', sort: 0, published: true };
 
 export default function ServicesAdmin() {
   const { user } = useAuth();
@@ -24,10 +25,10 @@ export default function ServicesAdmin() {
     if (!window.confirm(`Delete "${r.title}"? This cannot be undone.`)) return;
     try { await adminApi.delete(`/admin/services/${r.id}`); load(); } catch (e) { setErr(errMsg(e)); }
   };
-  const open = (r?: Row) => { setFormErr(''); setEdit(r ? { id: r.id, slug: r.slug, kind: r.kind, title: r.title, summary: r.summary, details: r.details || '', features: (r.features || []).join('\n'), icon: r.icon || '', sort: r.sort, published: r.published } : { ...BLANK }); };
+  const open = (r?: Row) => { setFormErr(''); setEdit(r ? { id: r.id, slug: r.slug, kind: r.kind, title: r.title, summary: r.summary, details: r.details || '', features: (r.features || []).join('\n'), icon: r.icon || '', cover_url: r.cover_url || '', sort: r.sort, published: r.published } : { ...BLANK }); };
   const save = async (ev: FormEvent) => {
     ev.preventDefault(); if (!edit) return; setFormErr('');
-    const body = { kind: edit.kind, title: edit.title, summary: edit.summary, details: edit.details || undefined, features: edit.features.split('\n').map((x) => x.trim()).filter(Boolean), icon: edit.icon || undefined, sort: Number(edit.sort) || 0, published: edit.published };
+    const body = { kind: edit.kind, title: edit.title, summary: edit.summary, details: edit.details || undefined, features: edit.features.split('\n').map((x) => x.trim()).filter(Boolean), icon: edit.icon || undefined, cover_url: edit.cover_url || null, sort: Number(edit.sort) || 0, published: edit.published };
     try {
       if (edit.id) await adminApi.patch(`/admin/services/${edit.id}`, body);
       else await adminApi.post('/admin/services', { ...body, slug: edit.slug });
@@ -66,6 +67,9 @@ export default function ServicesAdmin() {
             <label>Details<textarea rows={4} value={edit.details} onChange={(e) => set('details', e.target.value)} /></label>
             <label>Features (one per line)<textarea rows={4} value={edit.features} onChange={(e) => set('features', e.target.value)} /></label>
             <label>Icon name (e.g. store, globe, users)<input value={edit.icon} onChange={(e) => set('icon', e.target.value)} /></label>
+            <label>Cover background image URL (optional)<input type="url" placeholder="https://…" value={edit.cover_url} onChange={(e) => set('cover_url', e.target.value)} />
+              {/^https?:\/\//i.test(edit.cover_url) && <img className="img-preview" src={edit.cover_url} alt="Preview" onError={(e) => { e.currentTarget.style.display = 'none'; }} onLoad={(e) => { e.currentTarget.style.display = 'block'; }} />}
+              <small className="muted">Shown behind the service card and the top of its page.</small></label>
             <label className="check"><input type="checkbox" checked={edit.published} onChange={(e) => set('published', e.target.checked)} /><span>Published on the website</span></label>
             {formErr && <p className="err" role="alert">{formErr}</p>}
             <button className="btn btn-primary">Save</button>

@@ -51,3 +51,12 @@ test('automation endpoint checks its key and input', async () => {
   assert.equal((await post(`/api/automation/enquiries/${id}/note`, { body: 'x' }, { 'x-automation-key': 'b'.repeat(40) })).status, 401);
   assert.equal((await post('/api/automation/enquiries/not-a-uuid/note', { body: 'x' }, { 'x-automation-key': 'a'.repeat(40) })).status, 400);
 });
+
+test('chatbot rejects an empty question', async () => assert.equal((await post('/api/chatbot/ask', { message: '   ' })).status, 400));
+test('chatbot admin endpoints require login', async () => {
+  for (const p of ['hero-slides', 'chatbot/knowledge', 'chatbot/unanswered']) assert.equal((await fetch(`${base}/api/admin/${p}`)).status, 401, p);
+});
+test('staff cannot change chatbot knowledge or hero images', async () => {
+  const h = { Authorization: `Bearer ${token('staff')}` };
+  for (const p of ['hero-slides', 'chatbot/knowledge', 'chatbot/unanswered/dismiss']) assert.equal((await post(`/api/admin/${p}`, {}, h)).status, 403, p);
+});

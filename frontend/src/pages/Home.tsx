@@ -4,9 +4,12 @@ import { usePageMeta } from '../lib/meta';
 import { useServices } from '../lib/useServices';
 import { useApi } from '../lib/useApi';
 import { useSite } from '../lib/useSite';
-import type { Project, Testimonial } from '../lib/api';
+import type { HeroSlide, Project, Testimonial } from '../lib/api';
 import Faqs from '../components/Faqs';
-import Icon from '../components/Icon';
+import HeroCarousel from '../components/HeroCarousel';
+import Reveal from '../components/Reveal';
+import ServiceCard from '../components/ServiceCard';
+import { ClampText } from '../components/ClampText';
 import UtilityGrid from '../components/UtilityGrid';
 import Process from '../components/Process';
 import { Status } from '../components/Status';
@@ -24,9 +27,11 @@ export default function Home() {
   const stats = useSite().stats;
   const testimonials = useApi<Testimonial[]>('/testimonials').data ?? [];
   const projects = useApi<Project[]>('/projects').data ?? [];
+  const slides = useApi<HeroSlide[]>('/hero-slides').data ?? [];
   return (
     <>
-      <section className="hero">
+      <section className={`hero${slides.length ? ' has-slides' : ''}`}>
+        <HeroCarousel slides={slides} />
         <div className="container hero-grid">
           <div>
             <p className="eyebrow">{`Empowering Businesses With Smart Tech`}</p>
@@ -58,13 +63,7 @@ export default function Home() {
         <div className="container">
           <h2 className="h2">What we do</h2><p className="sub">Technology services for growing businesses.</p>
           <Status loading={loading} error={error} retry={retry} />
-          <div className="grid g3">
-            {services.slice(0, 6).map((s) => (
-              <Link to={`/services/${s.slug}`} className="card card-link" key={s.slug}>
-                <div className="badge"><Icon name={s.icon} /></div><h3>{s.title}</h3><p>{s.summary}</p><span className="more">Learn More →</span>
-              </Link>
-            ))}
-          </div>
+          <div className="grid g3">{services.slice(0, 6).map((s, i) => <ServiceCard key={s.slug} s={s} index={i} effect="up" />)}</div>
           <p className="center"><Link className="btn btn-outline" to="/services">View all services</Link></p>
         </div>
       </section>
@@ -73,21 +72,21 @@ export default function Home() {
         <div className="container">
           <h2 className="h2">Custom Utility Apps &amp; Digital Solutions We Build for Businesses</h2>
           <p className="sub">These are solutions we design, build and customise for your business, not necessarily ready-made products.</p>
-          <UtilityGrid />
+          <UtilityGrid effect="zoom" />
         </div>
       </section>
 
       <section className="section">
         <div className="container">
           <h2 className="h2">Why choose CyberSpark?</h2>
-          <div className="grid g4">{WHY.map(([I, t, d]) => <div className="why" key={t}><I size={26} aria-hidden="true" /><h3>{t}</h3><p>{d}</p></div>)}</div>
+          <div className="grid g4">{WHY.map(([I, t, d], i) => <Reveal effect="flip" index={i} key={t}><div className="why"><I size={26} aria-hidden="true" /><h3>{t}</h3><p>{d}</p></div></Reveal>)}</div>
         </div>
       </section>
 
       {projects.length > 0 && (
         <section className="section alt"><div className="container">
           <h2 className="h2">Featured projects</h2>
-          <div className="grid g3">{projects.slice(0, 3).map((p) => <article className="card" key={p.id}><h3>{p.title}</h3><p>{p.description}</p><p className="tags">{p.tech.join(' · ')}</p>{p.live_url && <a className="more" href={p.live_url} target="_blank" rel="noopener noreferrer">View live site →</a>}</article>)}</div>
+          <div className="grid g3">{projects.slice(0, 3).map((p, i) => <Reveal effect="fan" index={i} key={p.id}><article className="card">{p.image_url && <img src={p.image_url} alt={`${p.title} screenshot`} loading="lazy" className="card-img" />}<h3>{p.title}</h3><ClampText text={p.description} limit={110} /><p className="tags">{p.tech.join(' · ')}</p>{p.live_url && <a className="more" href={p.live_url} target="_blank" rel="noopener noreferrer">View live site →</a>}</article></Reveal>)}</div>
           <p className="center"><Link className="btn btn-outline" to="/portfolio">See the portfolio</Link></p>
         </div></section>
       )}
@@ -96,7 +95,7 @@ export default function Home() {
 
       {testimonials.length > 0 && (
         <section className="section alt"><div className="container"><h2 className="h2">What clients say</h2>
-          <div className="grid g3">{testimonials.map((t) => <blockquote className="card" key={t.id}><p>“{t.quote}”</p><footer><strong>{t.name}</strong>{t.business && `, ${t.business}`}</footer></blockquote>)}</div></div></section>
+          <div className="grid g3">{testimonials.map((t, i) => <Reveal effect="blur" index={i} key={t.id}><blockquote className="card"><ClampText text={`“${t.quote}”`} limit={150} /><footer><strong>{t.name}</strong>{t.business && `, ${t.business}`}</footer></blockquote></Reveal>)}</div></div></section>
       )}
 
       <Faqs />

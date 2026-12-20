@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { Briefcase, CalendarClock, CalendarDays, ClipboardList, FolderKanban, GraduationCap, HelpCircle, Inbox, LayoutDashboard, LogOut, Megaphone, Menu, Newspaper, Quote, Settings, X, type LucideIcon } from 'lucide-react';
+import { Bot, Briefcase, CalendarClock, CalendarDays, ClipboardList, FolderKanban, GraduationCap, HelpCircle, Image as ImageIcon, Inbox, LayoutDashboard, LogOut, Megaphone, Menu, Newspaper, Quote, Settings, X, type LucideIcon } from 'lucide-react';
 import Logo from '../components/Logo';
 import ThemeToggle from '../components/ThemeToggle';
 import { AuthProvider, useAuth } from './auth';
@@ -8,7 +8,7 @@ import './admin.css';
 
 const GROUPS: { label: string; links: [string, string, LucideIcon][] }[] = [
   { label: 'Leads', links: [['/admin', 'Dashboard', LayoutDashboard], ['/admin/enquiries', 'Enquiries', Inbox], ['/admin/consultations', 'Consultations', CalendarClock]] },
-  { label: 'Website', links: [['/admin/services', 'Services', Briefcase], ['/admin/projects', 'Portfolio', FolderKanban], ['/admin/posts', 'Blog', Newspaper], ['/admin/testimonials', 'Testimonials', Quote], ['/admin/faqs', 'FAQs', HelpCircle], ['/admin/announcements', 'Announcements', Megaphone]] },
+  { label: 'Website', links: [['/admin/hero', 'Hero images', ImageIcon], ['/admin/services', 'Services', Briefcase], ['/admin/projects', 'Portfolio', FolderKanban], ['/admin/posts', 'Blog', Newspaper], ['/admin/testimonials', 'Testimonials', Quote], ['/admin/faqs', 'FAQs', HelpCircle], ['/admin/announcements', 'Announcements', Megaphone], ['/admin/chatbot', 'Limah chatbot', Bot]] },
   { label: 'Training', links: [['/admin/courses', 'Courses', GraduationCap], ['/admin/schedules', 'Schedules', CalendarDays], ['/admin/registrations', 'Registrations', ClipboardList]] },
   { label: 'Site', links: [['/admin/settings', 'Settings', Settings]] },
 ];

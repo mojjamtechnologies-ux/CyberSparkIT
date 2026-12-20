@@ -8,6 +8,7 @@ import Icon from '../components/Icon';
 import Modal from '../components/Modal';
 import EnquiryForm from '../components/EnquiryForm';
 import Process from '../components/Process';
+import Reveal from '../components/Reveal';
 import { Status } from '../components/Status';
 import NotFound from './NotFound';
 
@@ -22,15 +23,15 @@ export default function ServiceDetail() {
   if (!s) return <NotFound />;
   return (
     <>
-      <section className="page-head"><div className="container"><div className="badge light"><Icon name={s.icon} /></div><h1>{s.title}</h1><p>{s.summary}</p>
+      <section className={`page-head${s.cover_url ? ' has-cover' : ''}`} style={s.cover_url ? { backgroundImage: `url("${s.cover_url}")` } : undefined}><div className="container"><div className="badge light"><Icon name={s.icon} /></div><h1>{s.title}</h1><p>{s.summary}</p>
         <button className="btn btn-primary" onClick={() => setOpen(true)}>Enquire About This Service</button></div></section>
       <section className="section"><div className="container prose">
         {c && (
           <>
             <h2>The problem we solve</h2><p>{c.problem}</p>
             <div className="grid g2">
-              <div className="card"><h2>Benefits</h2><ul className="ticks">{c.benefits.map((b) => <li key={b}><Check size={18} />{b}</li>)}</ul></div>
-              <div className="card"><h2>Relevant features</h2><ul className="ticks">{c.features.map((b) => <li key={b}><Check size={18} />{b}</li>)}</ul></div>
+              <Reveal effect="left"><div className="card"><h2>Benefits</h2><ul className="ticks">{c.benefits.map((b) => <li key={b}><Check size={18} />{b}</li>)}</ul></div></Reveal>
+              <Reveal effect="right"><div className="card"><h2>Relevant features</h2><ul className="ticks">{c.features.map((b) => <li key={b}><Check size={18} />{b}</li>)}</ul></div></Reveal>
             </div>
           </>
         )}

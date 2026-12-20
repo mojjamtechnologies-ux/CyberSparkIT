@@ -12,6 +12,7 @@ const adminOnly = requireAuth(['admin']);
 // ---------- validation helpers ----------
 const txt = (max) => z.string().trim().max(max).nullish().transform((v) => v || null);
 const url = z.union([z.literal('').transform(() => null), z.string().trim().max(500).url().refine((u) => /^https?:\/\//i.test(u), 'Must start with http:// or https://')]).nullish();
+const reqUrl = z.string().trim().max(500).url().refine((u) => /^https?:\/\//i.test(u), 'Must start with http:// or https://');
 const slug = z.string().trim().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Use lowercase letters, numbers and dashes').max(80);
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use YYYY-MM-DD');
 const lines = z.array(z.string().trim().min(1).max(200)).max(30);
@@ -50,13 +51,39 @@ crud('/projects', 'projects', z.object({ title: z.string().trim().min(2).max(160
 crud('/testimonials', 'testimonials', z.object({ quote: z.string().trim().min(5).max(1000), name: z.string().trim().min(2).max(120), business: txt(160), published: z.boolean().optional(), sort: int.optional() }), [['sort', true]]);
 crud('/faqs', 'faqs', z.object({ question: z.string().trim().min(5).max(300), answer: z.string().trim().min(2).max(3000), published: z.boolean().optional(), sort: int.optional() }), [['sort', true]]);
 crud('/announcements', 'announcements', z.object({ message: z.string().trim().min(2).max(300), link_url: url, active: z.boolean().optional() }));
-crud('/posts', 'blog_posts', z.object({ slug, title: z.string().trim().min(2).max(200), excerpt: txt(400), body: z.string().trim().min(1).max(50000), published: z.boolean().optional() }));
-crud('/courses', 'courses', z.object({ slug, title: z.string().trim().min(2).max(160), category: txt(80), description: z.string().trim().min(5).max(3000), syllabus: txt(5000), prerequisites: txt(1000), duration: txt(80), mode: z.enum(['onsite', 'online', 'hybrid']), fee_ngn: int.min(0).nullish(), registration_open: z.boolean().optional(), published: z.boolean().optional(), sort: int.optional() }), [['sort', true]]);
+crud('/posts', 'blog_posts', z.object({ slug, title: z.string().trim().min(2).max(200), excerpt: txt(400), banner_url: url, body: z.string().trim().min(1).max(50000), published: z.boolean().optional() }));
+crud('/courses', 'courses', z.object({ slug, title: z.string().trim().min(2).max(160), category: txt(80), description: z.string().trim().min(5).max(3000), syllabus: txt(5000), prerequisites: txt(1000), image_url: url, duration: txt(80), mode: z.enum(['onsite', 'online', 'hybrid']), fee_ngn: int.min(0).nullish(), registration_open: z.boolean().optional(), published: z.boolean().optional(), sort: int.optional() }), [['sort', true]]);
 crud('/schedules', 'course_schedules', z.object({ course_id: z.string().uuid(), starts_on: date, ends_on: date.nullish(), location: txt(160), notes: txt(500) }), [['starts_on', false]]);
+
+crud('/hero-slides', 'hero_slides', z.object({ image_url: reqUrl, alt: txt(160), published: z.boolean().optional(), sort: int.optional() }), [['sort', true], ['created_at', false]]);
+
+// ---------- Limah chatbot: knowledge she has been taught ----------
+const internalOrUrl = z.union([z.literal('').transform(() => null), z.string().trim().max(300).refine((u) => /^(\/[A-Za-z0-9\-_/?=&#.]*|https?:\/\/\S+)$/.test(u), 'Use a path like /contact or a full https:// link')]).nullish();
+crud('/chatbot/knowledge', 'chatbot_knowledge', z.object({ question: z.string().trim().min(3).max(300), keywords: txt(400), answer: z.string().trim().min(2).max(1500), link_label: txt(60), link_to: internalOrUrl, published: z.boolean().optional(), sort: int.optional() }), [['sort', true], ['created_at', false]]);
+
+// Questions visitors asked that Limah could not answer, grouped so the admin can teach her.
+r.get('/chatbot/unanswered', async (_q, res) => {
+  const { data, error } = await db.from('chatbot_logs').select('id,question,created_at').order('created_at', { ascending: false }).limit(500);
+  if (error) return res.status(500).json({ error: 'Could not load questions' });
+  const groups = new Map();
+  for (const x of data) {
+    const k = x.question.toLowerCase().replace(/\s+/g, ' ').trim();
+    const g = groups.get(k) || { question: x.question, count: 0, ids: [], last: x.created_at };
+    g.count += 1; g.ids.push(x.id); groups.set(k, g);
+  }
+  res.json([...groups.values()].sort((a, b) => b.count - a.count).slice(0, 50));
+});
+r.post('/chatbot/unanswered/dismiss', adminOnly, async (req, res) => {
+  const p = z.object({ ids: z.array(z.string().uuid()).min(1).max(500) }).safeParse(req.body);
+  if (!p.success) return res.status(400).json({ error: 'Invalid request' });
+  const { error } = await db.from('chatbot_logs').delete().in('id', p.data.ids);
+  error ? res.status(400).json({ error: 'Could not dismiss' }) : res.json({ ok: true });
+});
 
 // ---------- site settings ----------
 const settingSchemas = {
   contact: z.object({ phones: z.array(z.string().trim().min(6).max(20)).min(1).max(4), email: z.string().trim().email(), address: z.string().trim().min(5).max(300) }),
+  chatbot: z.object({ enabled: z.boolean(), name: z.string().trim().min(2).max(30), greeting: z.string().trim().min(2).max(300), intro: z.string().trim().max(600), fallback: z.string().trim().min(2).max(500), suggestions: z.array(z.string().trim().min(2).max(80)).max(6) }),
   stats: z.array(z.object({ value: z.string().trim().min(1).max(20), label: z.string().trim().min(1).max(60) })).max(8),
 };
 r.get('/settings', async (_q, res) => {

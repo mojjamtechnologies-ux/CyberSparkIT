@@ -22,7 +22,8 @@ import AdminServices from './admin/ServicesAdmin';
 import Consultations from './admin/Consultations';
 import Registrations from './admin/Registrations';
 import SettingsAdmin from './admin/SettingsAdmin';
-import { ProjectsAdmin, TestimonialsAdmin, FaqsAdmin, AnnouncementsAdmin, PostsAdmin, CoursesAdmin, SchedulesAdmin } from './admin/ContentAdmin';
+import { ProjectsAdmin, TestimonialsAdmin, FaqsAdmin, AnnouncementsAdmin, PostsAdmin, CoursesAdmin, SchedulesAdmin, HeroSlidesAdmin } from './admin/ContentAdmin';
+import ChatbotAdmin from './admin/ChatbotAdmin';
 
 export default function App() {
   return (
@@ -59,6 +60,8 @@ export default function App() {
           <Route path="testimonials" element={<TestimonialsAdmin />} />
           <Route path="faqs" element={<FaqsAdmin />} />
           <Route path="announcements" element={<AnnouncementsAdmin />} />
+          <Route path="hero" element={<HeroSlidesAdmin />} />
+          <Route path="chatbot" element={<ChatbotAdmin />} />
           <Route path="settings" element={<SettingsAdmin />} />
         </Route>
       </Route>

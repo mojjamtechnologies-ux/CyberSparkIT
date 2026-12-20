@@ -2,6 +2,7 @@ import { Link, useParams } from 'react-router-dom';
 import { usePageMeta } from '../lib/meta';
 import { Post } from '../lib/api';
 import { useApi } from '../lib/useApi';
+import { RichText } from '../lib/richtext';
 import NotFound from './NotFound';
 
 export default function BlogPost() {
@@ -14,7 +15,8 @@ export default function BlogPost() {
     <>
       <section className="page-head"><div className="container"><h1>{data.title}</h1><p>{new Date(data.published_at).toLocaleDateString('en-NG', { dateStyle: 'long' })}</p></div></section>
       <section className="section"><article className="container prose">
-        {data.body.split(/\n{2,}/).map((para, i) => para.startsWith('## ') ? <h2 key={i}>{para.slice(3)}</h2> : <p key={i} style={{ whiteSpace: 'pre-line' }}>{para}</p>)}
+        {data.banner_url && <img className="post-banner" src={data.banner_url} alt={data.title} />}
+        <RichText text={data.body} />
         <p><Link to="/blog">← Back to blog</Link></p>
       </article></section>
     </>

@@ -7,6 +7,8 @@ import { api, Course } from '../lib/api';
 import { useApi } from '../lib/useApi';
 import Modal from '../components/Modal';
 import EnquiryForm from '../components/EnquiryForm';
+import Reveal from '../components/Reveal';
+import { ClampText } from '../components/ClampText';
 
 const CATS = [[Code2, 'Frontend web development'], [Layers, 'Full-stack web development'], [Terminal, 'Python programming'], [Smartphone, 'Mobile application development'], [Bot, 'AI tools and prompt engineering'], [ShieldCheck, 'Cybersecurity fundamentals'], [Workflow, 'Business automation and workflow development'], [FileText, 'Desktop publishing and digital productivity']] as const;
 const today = () => new Date().toISOString().slice(0, 10);
@@ -52,26 +54,27 @@ export default function Training() {
       <section className="section"><div className="container">
         {loading && <p className="status" role="status">Loading courses…</p>}
         {error && <div className="status" role="alert"><p>We could not load the courses.</p><button className="btn btn-outline" onClick={reload}>Try again</button></div>}
-        {courses.length > 0 && <div className="grid g2">{courses.map((c) => {
+        {courses.length > 0 && <div className="grid g2">{courses.map((c, ci) => {
           const up = c.course_schedules.filter((s) => s.starts_on >= today()).sort((a, b) => a.starts_on.localeCompare(b.starts_on));
           return (
-            <article className="card" key={c.id}>
+            <Reveal effect="alt" index={ci} key={c.id}><article className="card">
+              {c.image_url && <img src={c.image_url} alt={`${c.title}`} loading="lazy" className="card-img" />}
               <p className="tags">{c.category || 'Training'} · {c.mode === 'onsite' ? 'Onsite' : c.mode === 'online' ? 'Online' : 'Onsite & online'}</p>
-              <h3>{c.title}</h3><p>{c.description}</p>
+              <h3>{c.title}</h3><ClampText text={c.description} limit={140} />
               <p><strong>Duration:</strong> {c.duration || 'To be confirmed'} · <strong>Fee:</strong> {c.fee_ngn != null ? `₦${c.fee_ngn.toLocaleString('en-NG')}` : 'Contact us'}</p>
-              {c.prerequisites && <p><strong>Prerequisites:</strong> {c.prerequisites}</p>}
+              {c.prerequisites && <ClampText text={`Prerequisites: ${c.prerequisites}`} limit={100} />}
               {c.syllabus && <details className="faq"><summary>Syllabus</summary><p style={{ whiteSpace: 'pre-line' }}>{c.syllabus}</p></details>}
               <p><strong>Upcoming schedule:</strong></p>
               {up.length ? <ul className="plain">{up.map((s) => <li key={s.id}><CalendarDays size={14} /> {d(s.starts_on)}{s.ends_on ? ` to ${d(s.ends_on)}` : ''}{s.location && <> · <MapPin size={14} /> {s.location}</>}</li>)}</ul> : <p>No dates announced yet.</p>}
               {c.registration_open ? <button className="btn btn-blue" onClick={() => setReg(c)}>Register</button> : <button className="btn btn-outline" disabled>Registration closed</button>}
-            </article>);
+            </article></Reveal>);
         })}</div>}
         <h2 className="h2" style={{ marginTop: '3rem' }}>Training areas</h2>
         <p className="sub">Interested in something not listed above, or in a private group session? Ask us.</p>
         <div className="grid g4">
-          {CATS.map(([I, t]) => (
-            <article className="card" key={t}><div className="badge"><I size={26} aria-hidden="true" /></div><h3>{t}</h3>
-              <button className="btn btn-blue" onClick={() => setAsk(t)}>Ask About This</button></article>
+          {CATS.map(([I, t], i) => (
+            <Reveal effect="flip" index={i} key={t}><article className="card"><div className="badge"><I size={26} aria-hidden="true" /></div><h3>{t}</h3>
+              <button className="btn btn-blue" onClick={() => setAsk(t)}>Ask About This</button></article></Reveal>
           ))}
         </div>
       </div></section>

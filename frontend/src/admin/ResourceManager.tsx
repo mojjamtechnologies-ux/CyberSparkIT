@@ -1,10 +1,11 @@
 import { FormEvent, ReactNode, useCallback, useEffect, useState } from 'react';
 import { Plus } from 'lucide-react';
 import Modal from '../components/Modal';
+import RichTextEditor from './RichTextEditor';
 import { useAuth } from './auth';
 import { adminApi, errMsg } from './adminApi';
 
-export type Field = { name: string; label: string; type: 'text' | 'textarea' | 'number' | 'checkbox' | 'select' | 'lines' | 'date'; options?: [string, string][]; required?: boolean; createOnly?: boolean; help?: string };
+export type Field = { name: string; label: string; type: 'text' | 'textarea' | 'number' | 'checkbox' | 'select' | 'lines' | 'date' | 'image' | 'richtext'; options?: [string, string][]; required?: boolean; createOnly?: boolean; help?: string };
 export type Col = { h: string; cell: (r: any) => ReactNode };
 type Props = { title: string; endpoint: string; fields: Field[]; cols: Col[]; blank: Record<string, any>; toggleKey?: string; note?: string };
 type Form = Record<string, any>;
@@ -67,10 +68,12 @@ export default function ResourceManager({ title, endpoint, fields, cols, blank, 
           <form className="form" onSubmit={save}>
             {fields.filter((f) => !(editId && f.createOnly)).map((f) => (
               f.type === 'checkbox' ? <label className="check" key={f.name}><input type="checkbox" checked={!!form[f.name]} onChange={(e) => set(f.name, e.target.checked)} /><span>{f.label}</span></label> :
+              f.type === 'richtext' ? <div className="field" key={f.name}><span style={{ display: 'block', marginBottom: '.3rem' }}>{f.label}{f.required && ' *'}</span><RichTextEditor value={form[f.name]} required={f.required} onChange={(v) => set(f.name, v)} />{f.help && <small className="muted">{f.help}</small>}</div> :
               <label key={f.name}>{f.label}{f.required && ' *'}
                 {f.type === 'textarea' || f.type === 'lines' ? <textarea rows={f.type === 'lines' ? 4 : 5} required={f.required} value={form[f.name]} onChange={(e) => set(f.name, e.target.value)} /> :
                   f.type === 'select' ? <select required={f.required} value={form[f.name]} onChange={(e) => set(f.name, e.target.value)}>{!f.required && <option value="">None</option>}{(f.options || []).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select> :
-                  <input type={f.type === 'number' ? 'number' : f.type === 'date' ? 'date' : 'text'} required={f.required} value={form[f.name]} onChange={(e) => set(f.name, e.target.value)} />}
+                  <input type={f.type === 'number' ? 'number' : f.type === 'date' ? 'date' : f.type === 'image' ? 'url' : 'text'} placeholder={f.type === 'image' ? 'https://… (optional)' : undefined} required={f.required} value={form[f.name]} onChange={(e) => set(f.name, e.target.value)} />}
+                {f.type === 'image' && /^https?:\/\//i.test(String(form[f.name] || '')) && <img className="img-preview" src={form[f.name]} alt="Preview" onError={(e) => { e.currentTarget.style.display = 'none'; }} onLoad={(e) => { e.currentTarget.style.display = 'block'; }} />}
                 {f.help && <small className="muted">{f.help}</small>}
               </label>
             ))}

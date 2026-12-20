@@ -8,6 +8,7 @@ import adminRoutes from './routes/admin.js';
 import contentRoutes from './routes/content.js';
 import adminContent from './routes/adminContent.js';
 import automationRoutes from './routes/automation.js';
+import chatbotRoutes from './routes/chatbot.js';
 
 const app = express();
 app.set('trust proxy', 1); // Render sits behind one proxy; needed for correct client IPs
@@ -29,6 +30,7 @@ app.use('/api', rateLimit({ windowMs: 60 * 1000, limit: 120, standardHeaders: tr
 app.get('/api/health', (_req, res) => res.json({ ok: true }));
 app.use('/api', publicRoutes);
 app.use('/api', contentRoutes);
+app.use('/api/chatbot', chatbotRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/admin', adminContent);
 app.use('/api/automation', automationRoutes);

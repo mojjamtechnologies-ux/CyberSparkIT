@@ -6,7 +6,7 @@ import { notifyNewEnquiry } from '../mailer.js';
 import { emit } from '../automation.js';
 
 const r = Router();
-const COLS = 'id,slug,kind,title,summary,details,features,icon,sort';
+const COLS = 'id,slug,kind,title,summary,details,features,icon,cover_url,sort';
 
 r.get('/services', async (req, res) => {
   let q = db.from('services').select(COLS).eq('published', true).order('sort');

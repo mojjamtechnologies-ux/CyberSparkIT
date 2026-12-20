@@ -4,6 +4,8 @@ import { Menu, X, Phone, Mail, MapPin } from 'lucide-react';
 import Logo from './Logo';
 import PageLoader from './PageLoader';
 import ThemeToggle from './ThemeToggle';
+import Limah from './Limah';
+import '../enhancements.css';
 import { NAV, SITE } from '../lib/site';
 import { telOf, useSite } from '../lib/useSite';
 
@@ -54,6 +56,7 @@ export default function Layout() {
           <span><Link to="/privacy">Privacy Policy</Link> · <Link to="/terms">Terms of Service</Link></span>
         </div>
       </footer>
+      <Limah />
     </>
   );
 }

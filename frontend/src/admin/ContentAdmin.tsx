@@ -14,7 +14,7 @@ export const ProjectsAdmin = () => (
       { name: 'description', label: 'Description', type: 'textarea', required: true },
       { name: 'problem', label: 'Business problem', type: 'textarea' }, { name: 'solution', label: 'Solution delivered', type: 'textarea' },
       { name: 'tech', label: 'Technology stack (one per line)', type: 'lines' }, { name: 'features', label: 'Key features (one per line)', type: 'lines' },
-      { name: 'image_url', label: 'Featured image URL', type: 'text' }, { name: 'live_url', label: 'Live website link', type: 'text' }, { name: 'github_url', label: 'GitHub repository (optional)', type: 'text' },
+      { name: 'image_url', label: 'Featured image URL', type: 'image' }, { name: 'live_url', label: 'Live website link', type: 'text' }, { name: 'github_url', label: 'GitHub repository (optional)', type: 'text' },
       { name: 'service_slug', label: 'Related service slug (e.g. website-development)', type: 'text' },
       { name: 'sort', label: 'Display order', type: 'number' }, { name: 'published', label: 'Published on the website', type: 'checkbox' },
     ]}
@@ -42,25 +42,25 @@ export const AnnouncementsAdmin = () => (
 );
 
 export const PostsAdmin = () => (
-  <ResourceManager title="Blog posts" endpoint="/admin/posts" toggleKey="published" blank={{ slug: '', title: '', excerpt: '', body: '', published: false }}
-    note="Write paragraphs separated by a blank line. Start a line with “## ” for a heading."
-    fields={[{ name: 'title', label: 'Title', type: 'text', required: true }, { name: 'slug', label: 'Slug (lowercase-with-dashes)', type: 'text', required: true, createOnly: true }, { name: 'excerpt', label: 'Short excerpt', type: 'textarea' }, { name: 'body', label: 'Article', type: 'textarea', required: true }, { name: 'published', label: 'Published on the website', type: 'checkbox' }]}
-    cols={[{ h: 'Title', cell: (r) => r.title }, { h: 'Slug', cell: (r) => `/blog/${r.slug}` }, { h: 'Published', cell: (r) => (r.published_at ? new Date(r.published_at).toLocaleDateString('en-NG') : '-') }]} />
+  <ResourceManager title="Blog posts" endpoint="/admin/posts" toggleKey="published" blank={{ slug: '', title: '', excerpt: '', banner_url: '', body: '', published: false }}
+    note="Use the toolbar to format the article (bold, headings, lists, links, images…). The banner image is optional."
+    fields={[{ name: 'title', label: 'Title', type: 'text', required: true }, { name: 'slug', label: 'Slug (lowercase-with-dashes)', type: 'text', required: true, createOnly: true }, { name: 'excerpt', label: 'Short excerpt', type: 'textarea' }, { name: 'banner_url', label: 'Banner image URL (optional)', type: 'image' }, { name: 'body', label: 'Article', type: 'richtext', required: true }, { name: 'published', label: 'Published on the website', type: 'checkbox' }]}
+    cols={[{ h: 'Banner', cell: (r) => (r.banner_url ? <img className="thumb" src={r.banner_url} alt="" /> : '-') }, { h: 'Title', cell: (r) => r.title }, { h: 'Slug', cell: (r) => `/blog/${r.slug}` }, { h: 'Published', cell: (r) => (r.published_at ? new Date(r.published_at).toLocaleDateString('en-NG') : '-') }]} />
 );
 
 export const CoursesAdmin = () => (
-  <ResourceManager title="Training courses" endpoint="/admin/courses" toggleKey="published" blank={{ slug: '', title: '', category: '', description: '', syllabus: '', prerequisites: '', duration: '', mode: 'onsite', fee_ngn: '', registration_open: false, published: false, sort: 0 }}
+  <ResourceManager title="Training courses" endpoint="/admin/courses" toggleKey="published" blank={{ slug: '', title: '', category: '', image_url: '', description: '', syllabus: '', prerequisites: '', duration: '', mode: 'onsite', fee_ngn: '', registration_open: false, published: false, sort: 0 }}
     note="Open or close registration with the checkbox below. Leave the fee empty to show “Contact us”."
     fields={[
       { name: 'title', label: 'Title', type: 'text', required: true }, { name: 'slug', label: 'Slug (lowercase-with-dashes)', type: 'text', required: true, createOnly: true },
-      { name: 'category', label: 'Category', type: 'text' }, { name: 'description', label: 'Description', type: 'textarea', required: true },
+      { name: 'category', label: 'Category', type: 'text' }, { name: 'image_url', label: 'Card image URL (optional)', type: 'image' }, { name: 'description', label: 'Description', type: 'textarea', required: true },
       { name: 'syllabus', label: 'Syllabus', type: 'textarea' }, { name: 'prerequisites', label: 'Prerequisites', type: 'textarea' },
       { name: 'duration', label: 'Duration (e.g. 8 weeks)', type: 'text' },
       { name: 'mode', label: 'Learning mode', type: 'select', required: true, options: [['onsite', 'Onsite'], ['online', 'Online'], ['hybrid', 'Onsite & online']] },
       { name: 'fee_ngn', label: 'Fee (₦, numbers only)', type: 'number' }, { name: 'sort', label: 'Display order', type: 'number' },
       { name: 'registration_open', label: 'Registration is open', type: 'checkbox' }, { name: 'published', label: 'Published on the website', type: 'checkbox' },
     ]}
-    cols={[{ h: 'Course', cell: (r) => r.title }, { h: 'Mode', cell: (r) => r.mode }, { h: 'Fee', cell: (r) => (r.fee_ngn != null ? `₦${Number(r.fee_ngn).toLocaleString('en-NG')}` : '-') }, { h: 'Registration', cell: (r) => <span className={`pill ${r.registration_open ? 'completed' : 'closed'}`}>{r.registration_open ? 'Open' : 'Closed'}</span> }]} />
+    cols={[{ h: 'Image', cell: (r) => (r.image_url ? <img className="thumb" src={r.image_url} alt="" /> : '-') }, { h: 'Course', cell: (r) => r.title }, { h: 'Mode', cell: (r) => r.mode }, { h: 'Fee', cell: (r) => (r.fee_ngn != null ? `₦${Number(r.fee_ngn).toLocaleString('en-NG')}` : '-') }, { h: 'Registration', cell: (r) => <span className={`pill ${r.registration_open ? 'completed' : 'closed'}`}>{r.registration_open ? 'Open' : 'Closed'}</span> }]} />
 );
 
 export function SchedulesAdmin() {
@@ -76,3 +76,10 @@ export function SchedulesAdmin() {
       cols={[{ h: 'Course', cell: (r) => courses.find((c) => c.id === r.course_id)?.title || '-' }, { h: 'Starts', cell: (r) => r.starts_on }, { h: 'Ends', cell: (r) => r.ends_on || '-' }, { h: 'Location', cell: (r) => r.location || '-' }]} />
   );
 }
+
+export const HeroSlidesAdmin = () => (
+  <ResourceManager title="Home hero images" endpoint="/admin/hero-slides" toggleKey="published" blank={{ image_url: '', alt: '', sort: 0, published: true }}
+    note="These images fade one after another behind the home page hero. Use wide, high-quality photos (at least 1600 px wide). Add 3 to 6 for the best effect. With none, the blue gradient is shown."
+    fields={[{ name: 'image_url', label: 'Image URL', type: 'image', required: true }, { name: 'alt', label: 'Short description (for screen readers)', type: 'text' }, { name: 'sort', label: 'Display order', type: 'number' }, { name: 'published', label: 'Show on the website', type: 'checkbox' }]}
+    cols={[{ h: 'Image', cell: (r) => <img className="thumb" src={r.image_url} alt="" /> }, { h: 'Description', cell: (r) => r.alt || '-' }, { h: 'Order', cell: (r) => r.sort }]} />
+);
