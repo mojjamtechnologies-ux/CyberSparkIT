@@ -13,7 +13,7 @@ export default function BlogPost() {
   if (error === 404 || !data) return error && error !== 404 ? <section className="section"><div className="container"><p className="status" role="alert">We could not load this article.</p></div></section> : <NotFound />;
   return (
     <>
-      <section className="page-head"><div className="container"><h1>{data.title}</h1><p>{new Date(data.published_at).toLocaleDateString('en-NG', { dateStyle: 'long' })}</p></div></section>
+      <section className="page-head"><div className="container"><h1>{data.title}</h1><p>{new Date(data.published_at).toLocaleDateString('en-NG', { dateStyle: 'long' })} · {Math.max(1, Math.round(data.body.split(/\s+/).length / 200))} min read · By CyberSpark IT Solutions</p></div></section>
       <section className="section"><article className="container prose">
         {data.banner_url && <img className="post-banner" src={data.banner_url} alt={data.title} />}
         <RichText text={data.body} />

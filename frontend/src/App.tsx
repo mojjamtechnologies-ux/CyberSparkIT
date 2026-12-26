@@ -11,7 +11,8 @@ import Training from './pages/Training';
 import Blog from './pages/Blog';
 import BlogPost from './pages/BlogPost';
 import Contact from './pages/Contact';
-import { Privacy, Terms } from './pages/Legal';
+import Resources from './pages/Resources';
+import { Privacy, Terms, Cookies, Disclaimer } from './pages/Legal';
 import NotFound from './pages/NotFound';
 import AdminRoot, { AdminShell } from './admin/AdminLayout';
 import AdminLogin from './admin/Login';
@@ -42,6 +43,9 @@ export default function App() {
         <Route path="contact" element={<Contact />} />
         <Route path="privacy" element={<Privacy />} />
         <Route path="terms" element={<Terms />} />
+        <Route path="cookies" element={<Cookies />} />
+        <Route path="disclaimer" element={<Disclaimer />} />
+        <Route path="resources" element={<Resources />} />
         <Route path="*" element={<NotFound />} />
       </Route>
       <Route path="admin" element={<AdminRoot />}>

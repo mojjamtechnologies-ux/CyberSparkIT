@@ -43,7 +43,7 @@ export default function Layout() {
           <div><h4>Explore</h4>{NAV.map((n) => <Link key={n.to} to={n.to}>{n.label}</Link>)}</div>
           <div><h4>Services</h4>
             <Link to="/services">All services</Link><Link to="/solutions">Business utility apps</Link>
-            <Link to="/ai-automation">AI &amp; automation</Link><Link to="/training">Training</Link>
+            <Link to="/ai-automation">AI &amp; automation</Link><Link to="/training">Training</Link><Link to="/resources">Free resources</Link>
           </div>
           <div><h4>Contact</h4>
             {site.contact.phones.map((p) => <a key={p} href={`tel:${telOf(p)}`}><Phone size={14} /> {p}</a>)}
@@ -53,7 +53,7 @@ export default function Layout() {
         </div>
         <div className="container fbase">
           <span>© {new Date().getFullYear()} {SITE.name}</span>
-          <span><Link to="/privacy">Privacy Policy</Link> · <Link to="/terms">Terms of Service</Link></span>
+          <span><Link to="/privacy">Privacy Policy</Link> · <Link to="/terms">Terms of Service</Link> · <Link to="/cookies">Cookies</Link> · <Link to="/disclaimer">Disclaimer</Link></span>
         </div>
       </footer>
       <Limah />

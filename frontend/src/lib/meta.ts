@@ -11,6 +11,10 @@ export function usePageMeta(title: string, description: string) {
     setMeta('meta[name="description"]', description);
     setMeta('meta[property="og:title"]', full);
     setMeta('meta[property="og:description"]', description);
-    setMeta('meta[property="og:url"]', SITE.url + window.location.pathname);
+    const url = SITE.url + (window.location.pathname.replace(/\/+$/, '') || '/');
+    setMeta('meta[property="og:url"]', url);
+    let link = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (!link) { link = document.head.appendChild(document.createElement('link')); link.rel = 'canonical'; }
+    link.href = url;
   }, [title, description]);
 }

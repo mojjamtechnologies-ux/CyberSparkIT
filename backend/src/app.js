@@ -2,7 +2,7 @@ import express from 'express';
 import helmet from 'helmet';
 import cors from 'cors';
 import rateLimit from 'express-rate-limit';
-import './supabase.js';
+import { db } from './supabase.js';
 import publicRoutes from './routes/public.js';
 import adminRoutes from './routes/admin.js';
 import contentRoutes from './routes/content.js';
@@ -12,6 +12,13 @@ import chatbotRoutes from './routes/chatbot.js';
 
 const app = express();
 app.set('trust proxy', 1); // Render sits behind one proxy; needed for correct client IPs
+app.get('/sitemap.xml', async (_req, res) => {
+  const { data, error } = await db.from('blog_posts').select('slug').eq('published', true);
+  if (error) return res.status(503).end(); // never serve a partial sitemap
+  const paths = ["/", "/about", "/services", "/solutions", "/ai-automation", "/portfolio", "/training", "/blog", "/contact", "/privacy", "/terms", "/services/website-development", "/services/mobile-app-development", "/services/custom-business-apps", "/services/ai-business-automation", "/services/workflow-automation", "/services/api-development", "/services/ecommerce-development", "/services/database-business-systems", "/services/ui-ux-design", "/services/software-consultancy", "/services/maintenance-support", "/services/training-mentorship", "/resources", "/cookies", "/disclaimer"].concat((data ?? []).map((p) => `/blog/${p.slug}`));
+  res.type('application/xml').send(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${paths.map((p) => `<url><loc>https://cybersparkit.site${p}</loc></url>`).join('')}</urlset>`);
+});
+
 app.use(helmet());
 app.use((req, res, next) => { // minimal request log (no query strings, no personal data)
   const t = Date.now();
