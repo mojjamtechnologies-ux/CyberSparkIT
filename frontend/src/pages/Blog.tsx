@@ -10,7 +10,7 @@ export default function Blog() {
   const { data, loading, error, reload } = useApi<PostSummary[]>('/posts');
   return (
     <>
-      <section className="page-head"><div className="container"><h1>Blog</h1><p>Technology tips for small businesses.</p></div></section>
+      <section className="page-head"><div className="container"><h1>Blog</h1><p>Practical guides from CyberSpark IT Solutions on business technology, digital tools and learning tech skills, for Nigerian business owners and beginners.</p></div></section>
       <section className="section"><div className="container">
         {loading && <p className="status" role="status">Loading…</p>}
         {error && <div className="status" role="alert"><p>We could not load the articles.</p><button className="btn btn-outline" onClick={reload}>Try again</button></div>}
